@@ -4,24 +4,20 @@
 
 - ✅ Create as many named counters as you need
 - ↕️ Increment, decrement, or set a counter to a specific value
-- 💾 Data is saved locally in your browser
-
-## Usage
-
-🔗 <https://tally.a13i.dev>
 
 ## Development
 
-Tools: [Vue](https://vuejs.org/) ∙ [Node](https://nodejs.org/) ∙ [pnpm](https://pnpm.io/) ∙ [Vite](https://vite.dev/)
+Tools: [Go](https://go.dev) ∙ [pnpm](https://pnpm.io/) ∙ [mise](https://mise.jdx.dev)
 
 ```sh
-node --run dev     # start the dev server
-node --run build   # build the app for production
+mise run dev    # start the web server with hot reload
+mise run fmt    # format Go code and templates
+mise run test   # run tests
 ```
 
 ## Credits
 
-- Open source packages listed in [package.json](./package.json)
+- Open source packages listed in [go.mod](./go.mod) and [package.json](./package.json)
 - Icons by [Lucide](https://lucide.dev)
 
 Thanks 🙏

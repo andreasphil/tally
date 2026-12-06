@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="apple-touch-icon" href="/static/public/apple-touch-icon.png" />
+    <link rel="icon" href="/static/public/favicon.png" sizes="any" />
+    <link rel="manifest" href="/static/public/manifest.json" />
+    <title>{{ .Title }}{{ if .Title }}{{ " " }}-{{ " " }}{{ end }}Tally</title>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/styles/styles.css" />
+
+    <!-- App scripts -->
+    <script src="/static/scripts/app.js" type="module"></script>
+  </head>
+
+  <body>
+    {{ template "page" . }}
+  </body>
+</html>

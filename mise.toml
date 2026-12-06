@@ -1,0 +1,24 @@
+[tools]
+go = "1.27.4"
+node = "26.12.0"
+pnpm = "12.14.0"
+watchexec = "2.8.0"
+
+[env]
+GOTOOLCHAIN = "local"
+
+[tasks.dev]
+run = "mise watch -rc -- web"
+
+[tasks.web]
+run = "go run ."
+sources = ["**/*.{go,html,css,js}"]
+
+[tasks.fmt]
+run = ["go fmt ./...", "pnpm prettier -cw web/"]
+
+[tasks.test]
+run = "go test ./..."
+
+[tasks.typecheck]
+run = "pnpm tsc"
