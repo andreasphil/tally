@@ -1,0 +1,7 @@
+@layer base, components, utils;
+
+@import "/static/common/design-system/design-system.css" layer(base);
+@import "/static/common/design-system/design-system-utils.css" layer(utils);
+
+@import "./shared/layout.css" layer(components);
+@import "./views/counters.css" layer(components);

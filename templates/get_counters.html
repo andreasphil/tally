@@ -1,0 +1,23 @@
+{{ template "layout.html" . }}
+
+{{ define "content" }}
+  <x-countersview>
+    <div data-has-fallback>
+      <ul>
+        {{- range .Data -}}
+          <li>
+            <a href="/counters/{{ .ID }}/">
+              <span class="count">{{ .Count }}</span>
+              <span class="clamp">{{ .Name }}</span>
+            </a>
+          </li>
+        {{- end -}}
+      </ul>
+
+      <div data-fallback-for="empty">
+        <p>{{ template "blocks.svg" }}</p>
+        <p>No counters yet.</p>
+      </div>
+    </div>
+  </x-countersview>
+{{ end }}
