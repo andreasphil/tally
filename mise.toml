@@ -15,7 +15,7 @@ run = "go run ."
 sources = ["**/*.{go,html,css,js}"]
 
 [tasks.fmt]
-run = ["go fmt ./...", "pnpm prettier -cw web/"]
+run = ["go fmt ./...", "pnpm prettier -cw ."]
 
 [tasks.test]
 run = "go test ./..."
