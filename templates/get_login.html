@@ -1,0 +1,35 @@
+{{ template "layout.html" . }}
+
+{{ define "content" }}
+  <h1>Log in</h1>
+
+  <form method="post" action="/login">
+    {{ if .Data.Failed }}
+      <p role="alert">Wrong username or password.</p>
+    {{ end }}
+
+
+    <p>
+      <label>
+        Username
+        <input
+          name="username"
+          value="{{ .Data.Username }}"
+          autocomplete="username"
+          autocapitalize="none"
+          required
+          autofocus
+        />
+      </label>
+    </p>
+
+    <p>
+      <label>
+        Password
+        <input name="password" type="password" autocomplete="current-password" required />
+      </label>
+    </p>
+
+    <button>Log in</button>
+  </form>
+{{ end }}

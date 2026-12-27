@@ -4,6 +4,9 @@ node = "26.12.0"
 pnpm = "12.14.0"
 watchexec = "2.8.0"
 
+[settings]
+env_shell_expand = false
+
 [env]
 GOTOOLCHAIN = "local"
 
@@ -15,8 +18,11 @@ run = "go run ."
 sources = ["**/*.{go,html,css,js}"]
 
 [tasks.web.env]
+AUTH_PASSWORD_HASH = '$2y$12$QkRkPsIR7cPY.5RFL3nLFeLIIGIohG6PQSmel1oUF5FRJEoUvzKB6'
+AUTH_USERNAME = "tally"
 DATABASE_PATH = "tally.db"
 HOST = "localhost"
+INSECURE_COOKIES = "true"
 TZ = "Europe/Berlin"
 
 [tasks.fmt]
