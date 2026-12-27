@@ -14,6 +14,11 @@ run = "mise watch -rc -- web"
 run = "go run ."
 sources = ["**/*.{go,html,css,js}"]
 
+[tasks.web.env]
+DATABASE_PATH = "tally.db"
+HOST = "localhost"
+TZ = "Europe/Berlin"
+
 [tasks.fmt]
 run = ["go fmt ./...", "pnpm prettier -cw ."]
 
