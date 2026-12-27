@@ -20,6 +20,16 @@ func main() {
 		log.Fatal(err)
 	}
 
+	auth, err := newAuth(
+		store,
+		requireEnv("AUTH_USERNAME"),
+		requireEnv("AUTH_PASSWORD_HASH"),
+		os.Getenv("INSECURE_COOKIES") != "true",
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	port, ok := os.LookupEnv("PORT")
 	if !ok {
 		port = "7411"
@@ -27,7 +37,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort(os.Getenv("HOST"), port),
-		Handler:           newRouter(store),
+		Handler:           newRouter(store, auth),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

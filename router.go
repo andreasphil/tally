@@ -5,14 +5,22 @@ import (
 	"net/http"
 )
 
-func newRouter(store *store) http.Handler {
+const maxBodyBytes = 64 << 10
+
+func newRouter(store *store, auth *auth) http.Handler {
+	private := http.NewServeMux()
+	private.HandleFunc("GET /counters/{$}", getCounters(store))
+
 	router := http.NewServeMux()
 
 	router.HandleFunc("GET /{$}", getLanding(store))
-	router.HandleFunc("GET /counters/{$}", getCounters(store))
+	router.HandleFunc("GET /login", getLogin(auth))
+	router.HandleFunc("POST /login", postLogin(auth))
+	router.HandleFunc("POST /logout", postLogout(auth))
 	router.Handle("GET /static/", http.FileServerFS(static))
+	router.Handle("/", auth.require(private))
 
-	return router
+	return http.MaxBytesHandler(http.NewCrossOriginProtection().Handler(router), maxBodyBytes)
 }
 
 func getLanding(store *store) http.HandlerFunc {
@@ -31,6 +39,63 @@ func getLanding(store *store) http.HandlerFunc {
 		}
 
 		render(w, landingPage, page{})
+	}
+}
+
+type loginData struct {
+	Username string
+	Failed   bool
+}
+
+func getLogin(auth *auth) http.HandlerFunc {
+	loginPage := compileTemplate("get_login.html")
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		ok, err := auth.authenticate(w, r)
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		if ok {
+			http.Redirect(w, r, "/counters/", http.StatusSeeOther)
+			return
+		}
+
+		render(w, loginPage, page{Title: "Log in", Data: loginData{}})
+	}
+}
+
+func postLogin(auth *auth) http.HandlerFunc {
+	loginPage := compileTemplate("get_login.html")
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		username := r.PostFormValue("username")
+
+		if !auth.verify(username, r.PostFormValue("password")) {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			w.WriteHeader(http.StatusUnauthorized)
+			render(w, loginPage, page{Title: "Log in", Data: loginData{Username: username, Failed: true}})
+			return
+		}
+
+		if err := auth.login(w, r); err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		http.Redirect(w, r, "/counters/", http.StatusSeeOther)
+	}
+}
+
+func postLogout(auth *auth) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := auth.logout(w, r); err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 	}
 }
 
