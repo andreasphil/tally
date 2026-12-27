@@ -10,6 +10,7 @@ const maxBodyBytes = 64 << 10
 func newRouter(store *store, auth *auth) http.Handler {
 	private := http.NewServeMux()
 	private.HandleFunc("GET /counters/{$}", getCounters(store))
+	private.HandleFunc("POST /counters/{$}", postCounters(store))
 
 	router := http.NewServeMux()
 
@@ -110,6 +111,18 @@ func getCounters(store *store) http.HandlerFunc {
 		}
 
 		render(w, countersPage, page{Title: "Counters", Data: counters})
+	}
+}
+
+func postCounters(store *store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id, err := store.CreateCounter(r.Context())
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		http.Redirect(w, r, "/counters/"+id+"/", http.StatusSeeOther)
 	}
 }
 

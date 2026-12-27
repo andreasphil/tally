@@ -1,6 +1,8 @@
 {{ template "layout.html" . }}
 
 {{ define "content" }}
+  <h1>Counters</h1>
+
   <x-countersview>
     <div data-has-fallback>
       <ul>
@@ -8,7 +10,7 @@
           <li>
             <a href="/counters/{{ .ID }}/">
               <span class="count">{{ .Count }}</span>
-              <span class="clamp">{{ .Name }}</span>
+              <span class="clamp">{{ or .Name "Unnamed" }}</span>
             </a>
           </li>
         {{- end -}}
@@ -20,4 +22,12 @@
       </div>
     </div>
   </x-countersview>
+
+  <form method="post" action="/counters/">
+    <p><button>{{ template "plus.svg" }} Add counter</button></p>
+  </form>
+
+  <form method="post" action="/logout">
+    <p><button data-variant="muted">Log out</button></p>
+  </form>
 {{ end }}
