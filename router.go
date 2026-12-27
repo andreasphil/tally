@@ -1,6 +1,9 @@
 package main
 
-import "net/http"
+import (
+	"log"
+	"net/http"
+)
 
 func newRouter(store *store) http.Handler {
 	router := http.NewServeMux()
@@ -16,6 +19,17 @@ func getCounters(store *store) http.HandlerFunc {
 	countersPage := compileTemplate("get_counters.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		render(w, countersPage, page{Title: "Counters", Data: store.List()})
+		counters, err := store.ListCounters(r.Context())
+		if err != nil {
+			serverError(w, r, err)
+			return
+		}
+
+		render(w, countersPage, page{Title: "Counters", Data: counters})
 	}
+}
+
+func serverError(w http.ResponseWriter, r *http.Request, err error) {
+	log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
+	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }

@@ -1,2 +1,5 @@
 node_modules
 tally
+*.db
+*.db-shm
+*.db-wal
