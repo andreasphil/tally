@@ -1,16 +1,26 @@
 package main
 
 import (
+	"errors"
 	"log"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
-const maxBodyBytes = 64 << 10
+const (
+	maxBodyBytes = 64 << 10
+	maxCount     = 1_000_000_000
+	minCount     = -maxCount
+)
 
 func newRouter(store *store, auth *auth) http.Handler {
 	private := http.NewServeMux()
 	private.HandleFunc("GET /counters/{$}", getCounters(store))
 	private.HandleFunc("POST /counters/{$}", postCounters(store))
+	private.HandleFunc("GET /counters/{id}/{$}", getCounter(store))
+	private.HandleFunc("POST /counters/{id}/{$}", postCounter(store))
+	private.HandleFunc("DELETE /counters/{id}/{$}", deleteCounter(store))
 
 	router := http.NewServeMux()
 
@@ -124,6 +134,92 @@ func postCounters(store *store) http.HandlerFunc {
 
 		http.Redirect(w, r, "/counters/"+id+"/", http.StatusSeeOther)
 	}
+}
+
+type counterData struct {
+	Counter  Counter
+	Updates  []CounterUpdate
+	MinCount int64
+	MaxCount int64
+}
+
+func getCounter(store *store) http.HandlerFunc {
+	counterPage := compileTemplate("get_counter.html")
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		counter, err := store.GetCounter(r.Context(), r.PathValue("id"))
+		if err != nil {
+			storeError(w, r, err)
+			return
+		}
+
+		updates, err := store.ListCounterUpdates(r.Context(), counter.ID)
+		if err != nil {
+			storeError(w, r, err)
+			return
+		}
+
+		title := counter.Name
+		if title == "" {
+			title = "Unnamed"
+		}
+
+		render(w, counterPage, page{Title: title, Data: counterData{
+			Counter:  counter,
+			Updates:  updates,
+			MinCount: minCount,
+			MaxCount: maxCount,
+		}})
+	}
+}
+
+func postCounter(store *store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		count, countErr := parseCount(r.PostFormValue("count"))
+		original, originalErr := parseCount(r.PostFormValue("original_count"))
+		if countErr != nil || originalErr != nil {
+			http.Error(w, "invalid count", http.StatusBadRequest)
+			return
+		}
+
+		name := strings.TrimSpace(r.PostFormValue("name"))
+		if err := store.SaveCounter(r.Context(), r.PathValue("id"), name, count-original); err != nil {
+			storeError(w, r, err)
+			return
+		}
+
+		http.Redirect(w, r, "/counters/", http.StatusSeeOther)
+	}
+}
+
+func deleteCounter(store *store) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if err := store.DeleteCounter(r.Context(), r.PathValue("id")); err != nil {
+			storeError(w, r, err)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+	}
+}
+
+func parseCount(value string) (int64, error) {
+	count, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		return 0, err
+	}
+	if count < minCount || count > maxCount {
+		return 0, strconv.ErrRange
+	}
+	return count, nil
+}
+
+func storeError(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, errNotFound) {
+		http.NotFound(w, r)
+		return
+	}
+	serverError(w, r, err)
 }
 
 func serverError(w http.ResponseWriter, r *http.Request, err error) {

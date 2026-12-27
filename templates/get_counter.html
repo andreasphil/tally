@@ -1,0 +1,79 @@
+{{ template "layout.html" . }}
+
+{{ define "content" }}
+  <x-counterview>
+    <p><a href="/counters/">Back to counters</a></p>
+
+    <h1>{{ or .Data.Counter.Name "Unnamed" }}</h1>
+
+    <form method="post" autocomplete="off">
+      <input type="hidden" name="original_count" value="{{ .Data.Counter.Count }}" />
+
+      <p>
+        <label>
+          Name
+          <input name="name" value="{{ .Data.Counter.Name }}" placeholder="Unnamed" />
+        </label>
+      </p>
+
+      <p>
+        <label>
+          Count
+          <input
+            name="count"
+            type="number"
+            step="1"
+            min="{{ .Data.MinCount }}"
+            max="{{ .Data.MaxCount }}"
+            value="{{ .Data.Counter.Count }}"
+            required
+          />
+        </label>
+      </p>
+
+      <p>
+        <button
+          type="button"
+          data-action="decrement"
+          data-variant="secondary"
+          aria-label="Decrement"
+        >
+          {{ template "minus.svg" }}
+        </button>
+        <button
+          type="button"
+          data-action="increment"
+          data-variant="secondary"
+          aria-label="Increment"
+        >
+          {{ template "plus.svg" }}
+        </button>
+      </p>
+
+      <p>
+        <button>{{ template "check.svg" }} Save</button>
+        <button type="button" data-action="delete" data-variant="muted">
+          {{ template "trash-2.svg" }} Delete
+        </button>
+      </p>
+    </form>
+
+    <details>
+      <summary>History</summary>
+      {{ if .Data.Updates }}
+        <ul>
+          {{ range .Data.Updates }}
+            <li>
+              <time datetime="{{ .Day.Format "2006-01-02" }}"
+                >{{ .Day.Format "Mon, 2 Jan 2006" }}</time
+              >:
+              {{ printf "%+d" .Delta }}
+            </li>
+          {{ end }}
+        </ul>
+      {{ else }}
+        <p>No changes yet.</p>
+      {{ end }}
+    </details>
+  </x-counterview>
+{{ end }}
