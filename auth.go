@@ -130,7 +130,6 @@ func (a *auth) require(next http.Handler) http.Handler {
 			return
 		}
 
-		w.Header().Set("Cache-Control", "no-store")
 		next.ServeHTTP(w, r)
 	})
 }
