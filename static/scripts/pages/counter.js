@@ -1,43 +1,39 @@
+import { BaseElement } from "../../common/baseElement.js";
 import { alert, confirm } from "../../common/cap.js";
-import { BaseElement } from "../lib/baseElement.js";
 
 export class CounterView extends BaseElement {
   static tag = "x-counterview";
 
+  get #countInput() {
+    const input = this.querySelector("input[name=count]");
+    if (!(input instanceof HTMLInputElement)) throw new Error("missing count input");
+    return input;
+  }
+
   connected() {
-    this.addEventListener("click", this, { signal: this.signal });
+    this.addEventListener("command", this, { signal: this.signal });
   }
 
   /** @param {Event} event */
   handleEvent(event) {
-    switch (event.type) {
-      case "click":
-        this.#handleClick(event);
-        break;
-    }
-  }
+    if (!(event instanceof CommandEvent)) return;
 
-  /** @param {Event} event */
-  #handleClick(event) {
-    if (!(event.target instanceof Element)) return;
-
-    const button = event.target.closest("button");
-
-    switch (button?.dataset.action) {
-      case "increment":
+    switch (event.command) {
+      case "--increment":
         this.#countInput.stepUp();
         break;
-      case "decrement":
+      case "--decrement":
         this.#countInput.stepDown();
         break;
-      case "delete":
+      case "--delete":
         this.#delete();
         break;
     }
   }
 
   async #delete() {
-    if (!(await confirm("Delete this counter and its history?"))) return;
+    const shouldDelete = await confirm("Delete this counter and its history?");
+    if (!shouldDelete) return;
 
     try {
       const response = await fetch(window.location.pathname, { method: "DELETE" });
@@ -47,11 +43,5 @@ export class CounterView extends BaseElement {
       console.error("failed to delete counter", error);
       await alert("The counter could not be deleted. Please reload the page and try again.");
     }
-  }
-
-  get #countInput() {
-    const input = this.querySelector("input[name=count]");
-    if (!(input instanceof HTMLInputElement)) throw new Error("missing count input");
-    return input;
   }
 }

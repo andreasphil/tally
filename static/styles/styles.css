@@ -4,6 +4,7 @@
 @import "/static/common/design-system/design-system-utils.css" layer(utils);
 
 @import "./shared/layout.css" layer(components);
+@import "./views/counter.css" layer(components);
 @import "./views/counters.css" layer(components);
 @import "./views/login.css" layer(components);
 
@@ -13,10 +14,15 @@
     --body-width: 40rem;
     --outer-spacing-y: 0rem;
   }
+
+  article {
+    --internal-padding: 1.25rem;
+  }
 }
 
 .view-heading {
   font-size: var(--font-size-h4);
   font-weight: var(--font-weight-medium);
   text-transform: capitalize;
+  line-height: inherit;
 }
