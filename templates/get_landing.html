@@ -1,11 +1,23 @@
 {{ template "layout.html" . }}
 
 {{ define "content" }}
-  <div class="landingview">
-    <hgroup class="text-center">
+  <div class="landingview trim">
+    <hgroup class="text-center margin-y-body">
+      <img
+        class="rounded-squircle shadow-high"
+        src="/static/public/icon-192.png"
+        width="72"
+        height="72"
+      />
       <h1>Tally</h1>
       <p>A simple app for counting things.</p>
-      <p><a href="/counters/" role="button">Get started</a></p>
     </hgroup>
+
+    <p class="text-center">
+      <a href="/counters/" role="button" data-variant="haptic">
+        {{ template "blocks.svg" }}
+        Get started
+      </a>
+    </p>
   </div>
 {{ end }}

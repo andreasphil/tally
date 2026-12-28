@@ -2,36 +2,49 @@
 
 {{ define "content" }}
   <div class="loginview">
-    <h1>Log in</h1>
+    <article class="shadow-medium">
+      <h1>Welcome back {{ template "hand.svg" }}</h1>
+      <hr />
 
-    <form method="post" action="/login">
-      {{ if .Data.Failed }}
-        <p role="alert">Wrong username or password.</p>
-      {{ end }}
+      <form method="post" action="/login">
+        {{ if .Data.Failed }}
+          <div role="alert" data-fallback-for="error">
+            <p>{{ template "circle-x.svg" }}</p>
+            <p>Wrong username or password.</p>
+          </div>
+        {{ end }}
 
 
-      <p>
         <label>
-          Username
+          <span class="visually-hidden">Username</span>
           <input
-            name="username"
-            value="{{ .Data.Username }}"
-            autocomplete="username"
             autocapitalize="none"
-            required
+            autocomplete="username"
             autofocus
+            name="username"
+            placeholder="Username"
+            required
+            style="--input-has-icon: 1; --input-icon: var(--icon-mail)"
+            value="{{ .Data.Username }}"
           />
         </label>
-      </p>
 
-      <p>
         <label>
-          Password
-          <input name="password" type="password" autocomplete="current-password" required />
+          <span class="visually-hidden">Password</span>
+          <input
+            autocomplete="current-password"
+            name="password"
+            placeholder="Password"
+            required
+            type="password"
+          />
         </label>
-      </p>
 
-      <button>Log in</button>
-    </form>
+        <footer>
+          <a role="button" href="/" data-variant="surface">Cancel</a>
+          <button>Log in</button>
+        </footer>
+      </form>
+    </article>
   </div>
 {{ end }}
