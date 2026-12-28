@@ -12,6 +12,7 @@ import (
 
 const (
 	readTimeout = 10 * time.Second
+	idleTimeout = 2 * time.Minute
 	defaultPort = "7411"
 )
 
@@ -45,6 +46,7 @@ func main() {
 		Addr:        net.JoinHostPort(cfg.host, cfg.port),
 		Handler:     newRouter(store, auth),
 		ReadTimeout: readTimeout,
+		IdleTimeout: idleTimeout,
 	}
 
 	log.Printf("listening on %v", server.Addr)
