@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
@@ -57,7 +58,7 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request) error {
 	token := rand.Text()
 	expiresAt := time.Now().Add(sessionLifetime)
 
-	if err := a.store.SaveSession(r.Context(), hashToken(token), expiresAt); err != nil {
+	if err := a.store.SaveSession(r.Context(), a.hashToken(token), expiresAt); err != nil {
 		return err
 	}
 
@@ -67,7 +68,7 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request) error {
 
 func (a *auth) logout(w http.ResponseWriter, r *http.Request) error {
 	if cookie, err := r.Cookie(sessionCookie); err == nil {
-		if err := a.store.DeleteSession(r.Context(), hashToken(cookie.Value)); err != nil {
+		if err := a.store.DeleteSession(r.Context(), a.hashToken(cookie.Value)); err != nil {
 			return err
 		}
 	}
@@ -82,7 +83,7 @@ func (a *auth) authenticate(w http.ResponseWriter, r *http.Request) (bool, error
 		return false, nil
 	}
 
-	tokenHash := hashToken(cookie.Value)
+	tokenHash := a.hashToken(cookie.Value)
 	expiresAt, err := a.store.GetSessionExpiry(r.Context(), tokenHash)
 	if errors.Is(err, errNotFound) {
 		return false, nil
@@ -145,9 +146,11 @@ func (a *auth) setCookie(w http.ResponseWriter, value string, lifetime time.Dura
 	})
 }
 
-func hashToken(token string) string {
-	sum := sha256.Sum256([]byte(token))
-	return hex.EncodeToString(sum[:])
+// hashToken keys the hash with the password hash, so changing the password ends all sessions.
+func (a *auth) hashToken(token string) string {
+	mac := hmac.New(sha256.New, a.passwordHash)
+	mac.Write([]byte(token))
+	return hex.EncodeToString(mac.Sum(nil))
 }
 
 func (s *store) GetSessionExpiry(ctx context.Context, tokenHash string) (time.Time, error) {
