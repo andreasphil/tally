@@ -15,36 +15,46 @@ const (
 )
 
 func newRouter(store *store, auth *auth) http.Handler {
-	private := http.NewServeMux()
-	private.HandleFunc("GET /counters/{$}", getCounters(store))
-	private.HandleFunc("POST /counters/{$}", postCounters(store))
-	private.HandleFunc("GET /counters/{id}/{$}", getCounter(store))
-	private.HandleFunc("POST /counters/{id}/{$}", postCounter(store))
-	private.HandleFunc("DELETE /counters/{id}/{$}", deleteCounter(store))
+	authenticated := http.NewServeMux()
+
+	authenticated.HandleFunc("GET /counters/{$}", getCounters(store))
+	authenticated.HandleFunc("POST /counters/{$}", postCounters(store))
+	authenticated.HandleFunc("GET /counters/{id}/{$}", getCounter(store))
+	authenticated.HandleFunc("POST /counters/{id}/{$}", postCounter(store))
+	authenticated.HandleFunc("DELETE /counters/{id}/{$}", deleteCounter(store))
 
 	router := http.NewServeMux()
 
-	router.HandleFunc("GET /{$}", getLanding(store))
+	router.HandleFunc("GET /{$}", getLanding(store, auth))
 	router.HandleFunc("GET /login", getLogin(auth))
 	router.HandleFunc("POST /login", postLogin(auth))
 	router.HandleFunc("POST /logout", postLogout(auth))
 	router.Handle("GET /static/", http.FileServerFS(static))
-	router.Handle("/", auth.require(private))
+
+	router.Handle("/", auth.require(authenticated))
 
 	return http.MaxBytesHandler(http.NewCrossOriginProtection().Handler(router), maxBodyBytes)
 }
 
-func getLanding(store *store) http.HandlerFunc {
+// landing ------------------------------------------------
+
+func getLanding(store *store, auth *auth) http.HandlerFunc {
 	landingPage := compileTemplate("get_landing.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		hasCounters, err := store.HasCounters(r.Context())
 		if err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
-		if hasCounters {
+		loggedIn, err := auth.authenticate(w, r)
+		if err != nil {
+			sendServerError(w, r, err)
+			return
+		}
+
+		if hasCounters && loggedIn {
 			http.Redirect(w, r, "/counters/", http.StatusSeeOther)
 			return
 		}
@@ -52,6 +62,8 @@ func getLanding(store *store) http.HandlerFunc {
 		render(w, landingPage, page{})
 	}
 }
+
+// login, logout ------------------------------------------
 
 type loginData struct {
 	Username string
@@ -64,7 +76,7 @@ func getLogin(auth *auth) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ok, err := auth.authenticate(w, r)
 		if err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
@@ -83,7 +95,7 @@ func postLogin(auth *auth) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		username := r.PostFormValue("username")
 
-		if !auth.verify(username, r.PostFormValue("password")) {
+		if !auth.ok(username, r.PostFormValue("password")) {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			w.WriteHeader(http.StatusUnauthorized)
 			render(w, loginPage, page{Title: "Log in", Data: loginData{Username: username, Failed: true}})
@@ -91,7 +103,7 @@ func postLogin(auth *auth) http.HandlerFunc {
 		}
 
 		if err := auth.login(w, r); err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
@@ -102,7 +114,7 @@ func postLogin(auth *auth) http.HandlerFunc {
 func postLogout(auth *auth) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := auth.logout(w, r); err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
@@ -110,13 +122,15 @@ func postLogout(auth *auth) http.HandlerFunc {
 	}
 }
 
+// counters -----------------------------------------------
+
 func getCounters(store *store) http.HandlerFunc {
 	countersPage := compileTemplate("get_counters.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
-		counters, err := store.ListCounters(r.Context())
+		counters, err := store.GetCounters(r.Context())
 		if err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
@@ -128,7 +142,7 @@ func postCounters(store *store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id, err := store.CreateCounter(r.Context())
 		if err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
@@ -149,13 +163,13 @@ func getCounter(store *store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		counter, err := store.GetCounter(r.Context(), r.PathValue("id"))
 		if err != nil {
-			storeError(w, r, err)
+			sendStoreError(w, r, err)
 			return
 		}
 
-		updates, err := store.ListCounterUpdates(r.Context(), counter.ID)
+		updates, err := store.GetCounterUpdates(r.Context(), counter.ID)
 		if err != nil {
-			storeError(w, r, err)
+			sendStoreError(w, r, err)
 			return
 		}
 
@@ -177,14 +191,15 @@ func postCounter(store *store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		count, countErr := parseCount(r.PostFormValue("count"))
 		original, originalErr := parseCount(r.PostFormValue("original_count"))
+
 		if countErr != nil || originalErr != nil {
 			http.Error(w, "invalid count", http.StatusBadRequest)
 			return
 		}
 
 		name := strings.TrimSpace(r.PostFormValue("name"))
-		if err := store.SaveCounter(r.Context(), r.PathValue("id"), name, count-original); err != nil {
-			storeError(w, r, err)
+		if err := store.UpdateCounter(r.Context(), r.PathValue("id"), name, count-original); err != nil {
+			sendStoreError(w, r, err)
 			return
 		}
 
@@ -195,7 +210,7 @@ func postCounter(store *store) http.HandlerFunc {
 func deleteCounter(store *store) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := store.DeleteCounter(r.Context(), r.PathValue("id")); err != nil {
-			storeError(w, r, err)
+			sendStoreError(w, r, err)
 			return
 		}
 
@@ -214,15 +229,18 @@ func parseCount(value string) (int64, error) {
 	return count, nil
 }
 
-func storeError(w http.ResponseWriter, r *http.Request, err error) {
+// utils --------------------------------------------------
+
+func sendStoreError(w http.ResponseWriter, r *http.Request, err error) {
 	if errors.Is(err, errNotFound) {
 		http.NotFound(w, r)
 		return
 	}
-	serverError(w, r, err)
+
+	sendServerError(w, r, err)
 }
 
-func serverError(w http.ResponseWriter, r *http.Request, err error) {
+func sendServerError(w http.ResponseWriter, r *http.Request, err error) {
 	log.Printf("%s %s: %v", r.Method, r.URL.Path, err)
 	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 }

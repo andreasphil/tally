@@ -1,8 +1,4 @@
-@scope (x-countersview) {
-  :scope {
-    display: block;
-  }
-
+@scope (.countersview) {
   ul {
     list-style-type: none;
     padding: 0;

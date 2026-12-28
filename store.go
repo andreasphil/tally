@@ -37,12 +37,13 @@ type store struct {
 }
 
 func openStore(path string, location *time.Location) (*store, error) {
-	dsn := "file:" + path + "?_txlock=immediate" +
+	source := "file:" + path +
+		"?_txlock=immediate" +
 		"&_pragma=busy_timeout(5000)" +
 		"&_pragma=journal_mode(WAL)" +
 		"&_pragma=foreign_keys(1)"
 
-	db, err := sql.Open("sqlite", dsn)
+	db, err := sql.Open("sqlite", source)
 	if err != nil {
 		return nil, err
 	}

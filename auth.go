@@ -45,24 +45,28 @@ func newAuth(store *store, username, passwordHash string, secureCookies bool) (*
 	}, nil
 }
 
-func (a *auth) verify(username, password string) bool {
+// session management -------------------------------------
+
+func (a *auth) ok(username, password string) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
-	passwordOK := bcrypt.CompareHashAndPassword(a.passwordHash, []byte(password)) == nil
-	usernameOK := subtle.ConstantTimeCompare([]byte(username), []byte(a.username)) == 1
-	return passwordOK && usernameOK
+	passwordOk := bcrypt.CompareHashAndPassword(a.passwordHash, []byte(password)) == nil
+	usernameOk := subtle.ConstantTimeCompare([]byte(username), []byte(a.username)) == 1
+
+	return passwordOk && usernameOk
 }
 
 func (a *auth) login(w http.ResponseWriter, r *http.Request) error {
 	token := rand.Text()
 	expiresAt := time.Now().Add(sessionLifetime)
 
-	if err := a.store.SaveSession(r.Context(), a.hashToken(token), expiresAt); err != nil {
+	if err := a.store.CreateOrUpdateSession(r.Context(), a.hashToken(token), expiresAt); err != nil {
 		return err
 	}
 
 	a.setCookie(w, token, sessionLifetime)
+
 	return nil
 }
 
@@ -74,6 +78,7 @@ func (a *auth) logout(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	a.setCookie(w, "", -1)
+
 	return nil
 }
 
@@ -98,7 +103,7 @@ func (a *auth) authenticate(w http.ResponseWriter, r *http.Request) (bool, error
 	}
 
 	if remaining < sessionLifetime-sessionRenewalAfter {
-		if err := a.store.SaveSession(r.Context(), tokenHash, time.Now().Add(sessionLifetime)); err != nil {
+		if err := a.store.CreateOrUpdateSession(r.Context(), tokenHash, time.Now().Add(sessionLifetime)); err != nil {
 			return false, err
 		}
 		a.setCookie(w, cookie.Value, sessionLifetime)
@@ -111,16 +116,17 @@ func (a *auth) require(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ok, err := a.authenticate(w, r)
 		if err != nil {
-			serverError(w, r, err)
+			sendServerError(w, r, err)
 			return
 		}
 
 		if !ok {
-			if r.Method == http.MethodDelete {
+			if r.Header.Get("Sec-Fetch-Mode") != "navigate" {
 				http.Error(w, http.StatusText(http.StatusUnauthorized), http.StatusUnauthorized)
-				return
+			} else {
+				http.Redirect(w, r, "/login", http.StatusSeeOther)
 			}
-			http.Redirect(w, r, "/login", http.StatusSeeOther)
+
 			return
 		}
 
@@ -146,37 +152,46 @@ func (a *auth) setCookie(w http.ResponseWriter, value string, lifetime time.Dura
 	})
 }
 
-// hashToken keys the hash with the password hash, so changing the password ends all sessions.
 func (a *auth) hashToken(token string) string {
-	mac := hmac.New(sha256.New, a.passwordHash)
-	mac.Write([]byte(token))
-	return hex.EncodeToString(mac.Sum(nil))
+	hash := hmac.New(sha256.New, a.passwordHash)
+	hash.Write([]byte(token))
+
+	return hex.EncodeToString(hash.Sum(nil))
 }
 
+// session persistence ------------------------------------
+
 func (s *store) GetSessionExpiry(ctx context.Context, tokenHash string) (time.Time, error) {
+	q := "SELECT expires_at FROM sessions WHERE token_hash = ?"
 	var expiresAt int64
-	err := s.db.QueryRowContext(ctx,
-		"SELECT expires_at FROM sessions WHERE token_hash = ?", tokenHash).Scan(&expiresAt)
+
+	err := s.db.QueryRowContext(ctx, q, tokenHash).Scan(&expiresAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return time.Time{}, errNotFound
 	}
+
 	return time.Unix(expiresAt, 0), err
 }
 
-func (s *store) SaveSession(ctx context.Context, tokenHash string, expiresAt time.Time) error {
-	if _, err := s.db.ExecContext(ctx,
-		"DELETE FROM sessions WHERE expires_at <= ?", time.Now().Unix()); err != nil {
+func (s *store) CreateOrUpdateSession(ctx context.Context, tokenHash string, expiresAt time.Time) error {
+	qDelete := "DELETE FROM sessions WHERE expires_at <= ?"
+
+	qInsert := `
+		INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)
+		ON CONFLICT (token_hash) DO UPDATE SET expires_at = excluded.expires_at`
+
+	if _, err := s.db.ExecContext(ctx, qDelete, time.Now().Unix()); err != nil {
 		return err
 	}
 
-	_, err := s.db.ExecContext(ctx, `
-		INSERT INTO sessions (token_hash, expires_at) VALUES (?, ?)
-		ON CONFLICT (token_hash) DO UPDATE SET expires_at = excluded.expires_at`,
-		tokenHash, expiresAt.Unix())
+	_, err := s.db.ExecContext(ctx, qInsert, tokenHash, expiresAt.Unix())
+
 	return err
 }
 
 func (s *store) DeleteSession(ctx context.Context, tokenHash string) error {
-	_, err := s.db.ExecContext(ctx, "DELETE FROM sessions WHERE token_hash = ?", tokenHash)
+	q := "DELETE FROM sessions WHERE token_hash = ?"
+	_, err := s.db.ExecContext(ctx, q, tokenHash)
+
 	return err
 }
