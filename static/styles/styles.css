@@ -11,9 +11,12 @@
   :root {
     --tint: 26;
     --body-width: 40rem;
+    --outer-spacing-y: 0rem;
   }
 }
 
-h1 {
+.view-heading {
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-medium);
   text-transform: capitalize;
 }

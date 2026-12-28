@@ -3,7 +3,7 @@
 {{ define "content" }}
   <div class="loginview">
     <article class="shadow-medium">
-      <h1>Welcome back {{ template "hand.svg" }}</h1>
+      <h1 class="view-heading">Welcome back {{ template "hand.svg" }}</h1>
       <hr />
 
       <form method="post" action="/login">
@@ -42,7 +42,7 @@
 
         <footer>
           <a role="button" href="/" data-variant="surface">Cancel</a>
-          <button>Log in</button>
+          <button data-variant="haptic">Log in {{ template "arrow-right.svg" }}</button>
         </footer>
       </form>
     </article>

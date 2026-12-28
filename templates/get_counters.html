@@ -1,17 +1,29 @@
 {{ template "layout.html" . }}
 
 {{ define "content" }}
-  <div class="countersview">
-    <h1>Counters</h1>
+  <div class="countersview trim">
+    <h1 class="view-heading text-center">Counters</h1>
 
     <div data-has-fallback>
       <ul>
         {{- range .Data -}}
           <li>
-            <a href="/counters/{{ .ID }}/">
-              <span class="count">{{ .Count }}</span>
-              <span class="clamp">{{ or .Name "Unnamed" }}</span>
+            <a href="/counters/{{ .ID }}/" class="card">
+              <header>
+                <strong class="font-size-h2">{{ .Count }}</strong>
+              </header>
+              <p class="clamp">{{ or .Name "Unnamed" }}</p>
             </a>
+          </li>
+        {{- end -}}
+
+        {{- if .Data -}}
+          <li>
+            <form method="post" action="/counters/">
+              <button data-variant="surface" class="color-variant">
+                {{ template "plus.svg" }} Add counter
+              </button>
+            </form>
           </li>
         {{- end -}}
       </ul>
@@ -19,15 +31,17 @@
       <div data-fallback-for="empty">
         <p>{{ template "blocks.svg" }}</p>
         <p>No counters yet.</p>
+
+        <form method="post" action="/counters/">
+          <button data-variant="surface">Create one</button>
+        </form>
       </div>
     </div>
 
-    <form method="post" action="/counters/">
-      <p><button>{{ template "plus.svg" }} Add counter</button></p>
-    </form>
-
-    <form method="post" action="/logout">
-      <p><button data-variant="muted">Log out</button></p>
-    </form>
+    <footer>
+      <form method="post" action="/logout">
+        <button data-variant="muted" data-size="small">Log out</button>
+      </form>
+    </footer>
   </div>
 {{ end }}
