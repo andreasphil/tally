@@ -66,8 +66,7 @@ func getLanding(store *store, auth *auth) http.HandlerFunc {
 // login, logout ------------------------------------------
 
 type loginData struct {
-	Username string
-	Failed   bool
+	Failed bool
 }
 
 func getLogin(auth *auth) http.HandlerFunc {
@@ -85,20 +84,14 @@ func getLogin(auth *auth) http.HandlerFunc {
 			return
 		}
 
-		render(w, loginPage, page{Title: "Log in", Data: loginData{}})
+		render(w, loginPage, page{Title: "Log in", Data: loginData{Failed: r.URL.Query().Has("failed")}})
 	}
 }
 
 func postLogin(auth *auth) http.HandlerFunc {
-	loginPage := compileTemplate("get_login.html")
-
 	return func(w http.ResponseWriter, r *http.Request) {
-		username := r.PostFormValue("username")
-
-		if !auth.ok(username, r.PostFormValue("password")) {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.WriteHeader(http.StatusUnauthorized)
-			render(w, loginPage, page{Title: "Log in", Data: loginData{Username: username, Failed: true}})
+		if !auth.ok(r.PostFormValue("username"), r.PostFormValue("password")) {
+			http.Redirect(w, r, "/login?failed=1", http.StatusSeeOther)
 			return
 		}
 
