@@ -32,5 +32,6 @@ func render(w http.ResponseWriter, t *template.Template, p page) {
 		return
 	}
 
+	w.Header().Set("Cache-Control", "no-store")
 	buf.WriteTo(w)
 }
