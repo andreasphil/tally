@@ -308,9 +308,27 @@ func TestGetCounterPage(t *testing.T) {
 		assertPage(t, app.get("/counters/"+id+"/"),
 			"<title>Coffee - Tally</title>",
 			`name="original_count" value="3"`,
-			"Sat, 1 Jan 2000",
+			"01.01.2000",
+			"1 Jan",
+			"<span>Sat</span>",
 			"&#43;3",
 		)
+	})
+}
+
+func TestGetCounterPageShowsYearOfOlderUpdates(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		app := newTestApp(t)
+		id := createTestCounter(t, app.store, "Coffee", 3)
+		time.Sleep(366 * 24 * time.Hour)
+		updateTestCounter(t, app.store, id, "Coffee", -1)
+		app.login()
+
+		res := app.get("/counters/" + id + "/")
+		assertPage(t, res, "1 Jan 2000", `value="-1" class="negative"`)
+		if strings.Contains(res.Body.String(), "1 Jan 2001") {
+			t.Error("page shows the current year in the history")
+		}
 	})
 }
 

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -146,6 +147,7 @@ func postCounters(store *store) http.HandlerFunc {
 type counterData struct {
 	Counter  Counter
 	Updates  []CounterUpdate
+	Year     int
 	MinCount int64
 	MaxCount int64
 }
@@ -174,6 +176,7 @@ func getCounter(store *store) http.HandlerFunc {
 		render(w, counterPage, page{Title: title, Data: counterData{
 			Counter:  counter,
 			Updates:  updates,
+			Year:     time.Now().In(store.location).Year(),
 			MinCount: minCount,
 			MaxCount: maxCount,
 		}})

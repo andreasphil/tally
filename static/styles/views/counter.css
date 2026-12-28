@@ -1,0 +1,160 @@
+@scope (x-counterview) {
+  :scope {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  header a {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.5ch;
+    min-height: 2.75rem;
+  }
+
+  .tile {
+    --tile-glow: color-mix(in oklab, var(--white), var(--primary) 35%);
+    background:
+      radial-gradient(
+        120% 78% at 50% 116%,
+        oklch(82% 0.13 calc(var(--tint) + 30)) 0%,
+        var(--primary) 26%,
+        oklch(from var(--primary) 46% 0.15 h) 52%,
+        oklch(from var(--primary) 27% 0.07 h) 76%,
+        transparent 100%
+      ),
+      oklch(from var(--primary) 16% 0.018 h);
+    border-radius: var(--border-radius);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--tile-glow) 8%, transparent),
+      inset 0 1px 12px color-mix(in oklab, var(--tile-glow) 5%, transparent),
+      0 28px 28px -20px color-mix(in oklab, var(--primary) 50%, transparent);
+    color: var(--white);
+    color-scheme: dark;
+    padding: 1rem 1rem 2.75rem;
+    text-align: center;
+
+    input {
+      all: unset;
+      display: block;
+      width: 100%;
+    }
+
+    input[name="name"] {
+      font-size: 1.125rem;
+      font-weight: var(--font-weight-medium);
+      line-height: 1.4;
+      text-overflow: ellipsis;
+    }
+
+    input[name="count"] {
+      appearance: textfield;
+      font-size: 5.25rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.05;
+      margin-top: 0.75rem;
+
+      &::-webkit-inner-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+    }
+
+    p {
+      color: var(--c-fg-variant);
+      font-size: 0.875rem;
+      margin: 0;
+    }
+  }
+
+  .steps {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: -1.5rem;
+    padding-inline: 1rem;
+    position: relative;
+
+    button {
+      --internal-bg: var(--glass-bg);
+      --internal-border: var(--glass-border);
+      --internal-fg: var(--c-fg);
+      --internal-hover: var(--c-surface-bg);
+      backdrop-filter: var(--glass-backdrop);
+      border-radius: 999px;
+      flex: 1;
+      height: 3rem;
+      transition-property: background-color, color, scale;
+
+      &:active {
+        scale: 0.95;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &:active {
+          scale: none;
+        }
+      }
+    }
+  }
+
+  footer {
+    text-align: center;
+  }
+
+  details {
+    border-bottom: none;
+    padding: 0;
+
+    summary {
+      align-items: center;
+      display: flex;
+      gap: 0.75ch;
+
+      &::after {
+        margin-left: auto;
+      }
+    }
+
+    ul {
+      font-size: 0.875rem;
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      align-items: center;
+      display: flex;
+      justify-content: space-between;
+      padding-block: 0.4375rem;
+    }
+
+    time span {
+      color: color-mix(in oklab, var(--c-fg) 50%, transparent);
+    }
+
+    data {
+      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      border-radius: 999px;
+      color: var(--primary);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      font-weight: var(--font-weight-medium);
+      min-width: 2.75rem;
+      padding: 0.1875rem 0.625rem;
+      text-align: center;
+
+      &.negative {
+        background: color-mix(in oklab, var(--c-fg) 6%, transparent);
+        color: color-mix(in oklab, var(--c-fg) 50%, transparent);
+      }
+    }
+  }
+}

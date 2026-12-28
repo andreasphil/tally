@@ -1,79 +1,110 @@
 {{ template "layout.html" . }}
 
 {{ define "content" }}
-  <x-counterview>
-    <p><a href="/counters/">Back to counters</a></p>
+  <x-counterview id="counterview">
+    <header>
+      <a href="/counters/" class="font-weight-medium">{{ template "chevron-left.svg" }} Counters</a>
+      <h1 class="visually-hidden">{{ or .Data.Counter.Name "Unnamed" }}</h1>
+      <button form="counter" data-variant="secondary">{{ template "check.svg" }} Save</button>
+    </header>
 
-    <h1>{{ or .Data.Counter.Name "Unnamed" }}</h1>
+    <article>
+      <form id="counter" method="post" autocomplete="off">
+        <input type="hidden" name="original_count" value="{{ .Data.Counter.Count }}" />
 
-    <form method="post" autocomplete="off">
-      <input type="hidden" name="original_count" value="{{ .Data.Counter.Count }}" />
+        <div class="tile">
+          <input
+            name="name"
+            aria-label="Name"
+            value="{{ .Data.Counter.Name }}"
+            placeholder="Unnamed"
+          />
 
-      <p>
-        <label>
-          Name
-          <input name="name" value="{{ .Data.Counter.Name }}" placeholder="Unnamed" />
-        </label>
-      </p>
+          {{ with .Data.Updates }}
+            {{ with index . 0 }}
+              <p>
+                Modified
+                <time datetime="{{ .Day.Format "2006-01-02" }}">
+                  {{ .Day.Format "02.01.2006" }}
+                </time>
+              </p>
+            {{ end }}
+          {{ end }}
 
-      <p>
-        <label>
-          Count
+
           <input
             name="count"
-            type="number"
-            step="1"
-            min="{{ .Data.MinCount }}"
-            max="{{ .Data.MaxCount }}"
             value="{{ .Data.Counter.Count }}"
+            aria-label="Count"
+            max="{{ .Data.MaxCount }}"
+            min="{{ .Data.MinCount }}"
             required
+            step="1"
+            type="number"
           />
-        </label>
-      </p>
+        </div>
 
-      <p>
-        <button
-          type="button"
-          data-action="decrement"
-          data-variant="secondary"
-          aria-label="Decrement"
-        >
-          {{ template "minus.svg" }}
-        </button>
-        <button
-          type="button"
-          data-action="increment"
-          data-variant="secondary"
-          aria-label="Increment"
-        >
-          {{ template "plus.svg" }}
-        </button>
-      </p>
+        <div class="steps">
+          <button
+            aria-label="Decrement"
+            command="--decrement"
+            commandfor="counterview"
+            data-variant="secondary"
+            type="button"
+          >
+            {{ template "minus.svg" }}
+          </button>
 
-      <p>
-        <button>{{ template "check.svg" }} Save</button>
-        <button type="button" data-action="delete" data-variant="muted">
-          {{ template "trash-2.svg" }} Delete
-        </button>
-      </p>
-    </form>
+          <button
+            aria-label="Increment"
+            command="--increment"
+            commandfor="counterview"
+            data-variant="secondary"
+            type="button"
+          >
+            {{ template "plus.svg" }}
+          </button>
+        </div>
+      </form>
 
-    <details>
-      <summary>History</summary>
-      {{ if .Data.Updates }}
-        <ul>
-          {{ range .Data.Updates }}
-            <li>
-              <time datetime="{{ .Day.Format "2006-01-02" }}"
-                >{{ .Day.Format "Mon, 2 Jan 2006" }}</time
-              >:
-              {{ printf "%+d" .Delta }}
-            </li>
-          {{ end }}
-        </ul>
-      {{ else }}
-        <p>No changes yet.</p>
-      {{ end }}
-    </details>
+      <hr />
+
+      <details>
+        <summary>{{ template "history.svg" }} History</summary>
+        {{ if .Data.Updates }}
+          <ul>
+            {{ range .Data.Updates }}
+              <li>
+                <time datetime="{{ .Day.Format "2006-01-02" }}">
+                  {{ if eq .Day.Year $.Data.Year }}
+                    {{ .Day.Format "2 Jan" }}
+                  {{ else }}
+                    {{ .Day.Format "2 Jan 2006" }}
+                  {{ end }}
+                  <span>{{ .Day.Format "Mon" }}</span>
+                </time>
+                <data value="{{ .Delta }}" {{ if lt .Delta 0 }}class="negative"{{ end }}>
+                  {{ printf "%+d" .Delta }}
+                </data>
+              </li>
+            {{ end }}
+          </ul>
+        {{ else }}
+          <p>No changes yet.</p>
+        {{ end }}
+      </details>
+    </article>
+
+    <footer>
+      <button
+        type="button"
+        command="--delete"
+        commandfor="counterview"
+        data-variant="muted"
+        data-size="small"
+      >
+        {{ template "trash-2.svg" }} Delete counter
+      </button>
+    </footer>
   </x-counterview>
 {{ end }}
