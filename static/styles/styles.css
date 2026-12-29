@@ -3,7 +3,7 @@
 @import "/static/common/design-system/design-system.css" layer(base);
 @import "/static/common/design-system/design-system-utils.css" layer(utils);
 
-@import "./shared/transitions.css";
+@import "./shared/transitions.css" layer(base);
 @import "./shared/layout.css" layer(components);
 @import "./views/counter.css" layer(components);
 @import "./views/counters.css" layer(components);
