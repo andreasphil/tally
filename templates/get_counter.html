@@ -90,7 +90,9 @@
             {{ end }}
           </ul>
         {{ else }}
-          <p>No changes yet.</p>
+          <div data-fallback-for="empty">
+            <p>No changes yet.</p>
+          </div>
         {{ end }}
       </details>
     </article>
