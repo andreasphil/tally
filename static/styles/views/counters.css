@@ -2,7 +2,11 @@
   :scope {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
+  }
+
+  header.view-header {
+    justify-content: center;
   }
 
   ul {

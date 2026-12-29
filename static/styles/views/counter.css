@@ -6,8 +6,6 @@
   }
 
   header {
-    align-items: center;
-    display: flex;
     justify-content: space-between;
   }
 
@@ -15,7 +13,6 @@
     align-items: center;
     display: inline-flex;
     gap: 0.5ch;
-    min-height: 2.75rem;
   }
 
   .tile {
@@ -37,7 +34,7 @@
       0 28px 28px -20px color-mix(in oklab, var(--primary) 50%, transparent);
     color: var(--white);
     color-scheme: dark;
-    padding: 1rem 1rem 2.75rem;
+    padding: 1.25rem 1rem 2.75rem;
     text-align: center;
 
     input {
@@ -112,16 +109,6 @@
   details {
     border-bottom: none;
     padding: 0;
-
-    summary {
-      align-items: center;
-      display: flex;
-      gap: 0.75ch;
-
-      &::after {
-        margin-left: auto;
-      }
-    }
 
     ul {
       font-size: 0.875rem;
