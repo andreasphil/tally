@@ -99,7 +99,7 @@ func TestGetCounters(t *testing.T) {
 	s := newTestStore(t, time.UTC)
 
 	first := createTestCounter(t, s, "Zebras", 1)
-	second := createTestCounter(t, s, "Apples", 5)
+	second := createTestCounter(t, s, "Apples", 20)
 	third := createTestCounter(t, s, "Untouched", 0)
 
 	q := "INSERT INTO counter_updates (counter_id, day, delta) VALUES (?, '2020-01-01', 10)"
@@ -112,7 +112,7 @@ func TestGetCounters(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	want := []Counter{{first, "Zebras", 11}, {second, "Apples", 5}, {third, "Untouched", 0}}
+	want := []Counter{{second, "Apples", 20}, {first, "Zebras", 11}, {third, "Untouched", 0}}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}

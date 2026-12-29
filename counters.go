@@ -20,7 +20,7 @@ type CounterUpdate struct {
 }
 
 const selectCounters = `
-SELECT c.id, c.name, COALESCE(SUM(u.delta), 0)
+SELECT c.id, c.name, COALESCE(SUM(u.delta), 0) AS total
 FROM counters c
 LEFT JOIN counter_updates u ON u.counter_id = c.id
 `
@@ -34,7 +34,7 @@ func (s *store) HasCounters(ctx context.Context) (bool, error) {
 }
 
 func (s *store) GetCounters(ctx context.Context) ([]Counter, error) {
-	q := selectCounters + "GROUP BY c.id ORDER BY c.created_at, c.rowid"
+	q := selectCounters + "GROUP BY c.id ORDER BY total DESC, c.created_at, c.rowid"
 	rows, err := s.db.QueryContext(ctx, q)
 	if err != nil {
 		return nil, err
