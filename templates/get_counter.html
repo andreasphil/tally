@@ -2,7 +2,7 @@
 
 {{ define "content" }}
   <x-counterview id="counterview">
-    <header>
+    <header class="view-header">
       <a href="/counters/" class="font-weight-medium">{{ template "chevron-left.svg" }} Counters</a>
       <h1 class="visually-hidden">{{ or .Data.Counter.Name "Unnamed" }}</h1>
       <button form="counter" data-variant="secondary">{{ template "check.svg" }} Save</button>
@@ -70,7 +70,7 @@
       <hr />
 
       <details>
-        <summary>{{ template "history.svg" }} History</summary>
+        <summary>History</summary>
         {{ if .Data.Updates }}
           <ul>
             {{ range .Data.Updates }}
@@ -103,7 +103,7 @@
         data-variant="muted"
         data-size="small"
       >
-        {{ template "trash-2.svg" }} Delete counter
+        Delete counter
       </button>
     </footer>
   </x-counterview>

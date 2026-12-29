@@ -26,3 +26,14 @@
   text-transform: capitalize;
   line-height: inherit;
 }
+
+.view-header {
+  align-items: center;
+  display: flex;
+  min-height: 2.75rem;
+
+  .view-heading {
+    font-size: inherit;
+    margin: 0;
+  }
+}
