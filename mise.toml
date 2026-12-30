@@ -2,7 +2,7 @@
 go = "1.27.5"
 node = "26.15.1"
 pnpm = "12.31.0"
-watchexec = "2.9.1"
+watchexec = "2.10.0"
 
 [settings]
 env_shell_expand = false
