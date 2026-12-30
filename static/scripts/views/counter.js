@@ -1,17 +1,28 @@
-import { BaseElement } from "../../common/baseElement.js";
 import { alert, confirm } from "../../common/cap.js";
 
-export class CounterView extends BaseElement {
-  static tag = "x-counterview";
+export class CounterView extends HTMLElement {
+  static define(tag = "x-counterview") {
+    customElements.define(tag, this);
+  }
 
-  get #countInput() {
+  get #input() {
     const input = this.querySelector("input[name=count]");
     if (!(input instanceof HTMLInputElement)) throw new Error("missing count input");
     return input;
   }
 
-  connected() {
+  #disconnect = new AbortController();
+
+  get signal() {
+    return this.#disconnect.signal;
+  }
+
+  connectedCallback() {
     this.addEventListener("command", this, { signal: this.signal });
+  }
+
+  disconnectedCallback() {
+    this.#disconnect.abort();
   }
 
   /** @param {Event} event */
@@ -20,10 +31,10 @@ export class CounterView extends BaseElement {
 
     switch (event.command) {
       case "--increment":
-        this.#countInput.stepUp();
+        this.#input.stepUp();
         break;
       case "--decrement":
-        this.#countInput.stepDown();
+        this.#input.stepDown();
         break;
       case "--delete":
         this.#delete();
