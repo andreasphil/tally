@@ -1,3 +1,3 @@
-import { CounterView } from "./pages/counter.js";
+import { CounterView } from "./views/counter.js";
 
 CounterView.define();

@@ -13,7 +13,7 @@ var static embed.FS
 
 var shared = template.Must(template.ParseFS(static, "templates/shared/*.html", "templates/icons/*.svg"))
 
-type page struct {
+type view struct {
 	Title string
 	Data  any
 }
@@ -23,10 +23,10 @@ func compileTemplate(name string) *template.Template {
 	return t.Lookup(name)
 }
 
-func render(w http.ResponseWriter, t *template.Template, p page) {
+func render(w http.ResponseWriter, t *template.Template, v view) {
 	var buf bytes.Buffer
 
-	if err := t.Execute(&buf, p); err != nil {
+	if err := t.Execute(&buf, v); err != nil {
 		log.Printf("failed to render %s: %v", t.Name(), err)
 		http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 		return

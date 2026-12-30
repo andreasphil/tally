@@ -4,10 +4,10 @@ html {
 
 body {
   min-height: 100dvh;
-  view-transition-name: base-screen;
+  view-transition-name: base-view;
 
   &:has(x-counterview) {
-    view-transition-name: detail-screen;
+    view-transition-name: detail-view;
   }
 }
 
@@ -17,56 +17,56 @@ body {
     animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
-  ::view-transition-group(detail-screen) {
+  ::view-transition-group(detail-view) {
     z-index: 1;
   }
 
   ::view-transition-old(*):only-child {
-    animation-name: screen-exit;
+    animation-name: view-exit;
     animation-timing-function: inherit;
   }
 
   ::view-transition-new(*):only-child {
-    animation-name: screen-enter;
+    animation-name: view-enter;
     animation-timing-function: inherit;
   }
 
-  ::view-transition-old(base-screen),
-  ::view-transition-new(base-screen) {
-    --screen-offset: -30%;
-    --screen-opacity: 0;
+  ::view-transition-old(base-view),
+  ::view-transition-new(base-view) {
+    --view-offset: -30%;
+    --view-opacity: 0;
   }
 
-  ::view-transition-old(detail-screen),
-  ::view-transition-new(detail-screen) {
-    --screen-offset: 100%;
-    --screen-opacity: 1;
+  ::view-transition-old(detail-view),
+  ::view-transition-new(detail-view) {
+    --view-offset: 100%;
+    --view-opacity: 1;
   }
 
   @media (min-width: 48rem) {
-    ::view-transition-old(base-screen),
-    ::view-transition-new(base-screen) {
-      --screen-offset: -4rem;
+    ::view-transition-old(base-view),
+    ::view-transition-new(base-view) {
+      --view-offset: -4rem;
     }
 
-    ::view-transition-old(detail-screen),
-    ::view-transition-new(detail-screen) {
-      --screen-offset: 4rem;
-      --screen-opacity: 0;
+    ::view-transition-old(detail-view),
+    ::view-transition-new(detail-view) {
+      --view-offset: 4rem;
+      --view-opacity: 0;
     }
   }
 }
 
-@keyframes screen-enter {
+@keyframes view-enter {
   from {
-    opacity: var(--screen-opacity);
-    translate: var(--screen-offset);
+    opacity: var(--view-opacity);
+    translate: var(--view-offset);
   }
 }
 
-@keyframes screen-exit {
+@keyframes view-exit {
   to {
-    opacity: var(--screen-opacity);
-    translate: var(--screen-offset);
+    opacity: var(--view-opacity);
+    translate: var(--view-offset);
   }
 }

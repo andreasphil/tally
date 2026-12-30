@@ -40,7 +40,7 @@ func newRouter(store *store, auth *auth) http.Handler {
 // landing ------------------------------------------------
 
 func getLanding(store *store, auth *auth) http.HandlerFunc {
-	landingPage := compileTemplate("get_landing.html")
+	landingView := compileTemplate("get_landing.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		hasCounters, err := store.HasCounters(r.Context())
@@ -60,7 +60,7 @@ func getLanding(store *store, auth *auth) http.HandlerFunc {
 			return
 		}
 
-		render(w, landingPage, page{})
+		render(w, landingView, view{})
 	}
 }
 
@@ -71,7 +71,7 @@ type loginData struct {
 }
 
 func getLogin(auth *auth) http.HandlerFunc {
-	loginPage := compileTemplate("get_login.html")
+	loginView := compileTemplate("get_login.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		ok, err := auth.authenticate(w, r)
@@ -85,7 +85,7 @@ func getLogin(auth *auth) http.HandlerFunc {
 			return
 		}
 
-		render(w, loginPage, page{Title: "Log in", Data: loginData{Failed: r.URL.Query().Has("failed")}})
+		render(w, loginView, view{Title: "Log in", Data: loginData{Failed: r.URL.Query().Has("failed")}})
 	}
 }
 
@@ -119,7 +119,7 @@ func postLogout(auth *auth) http.HandlerFunc {
 // counters -----------------------------------------------
 
 func getCounters(store *store) http.HandlerFunc {
-	countersPage := compileTemplate("get_counters.html")
+	countersView := compileTemplate("get_counters.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		counters, err := store.GetCounters(r.Context())
@@ -128,7 +128,7 @@ func getCounters(store *store) http.HandlerFunc {
 			return
 		}
 
-		render(w, countersPage, page{Title: "Counters", Data: counters})
+		render(w, countersView, view{Title: "Counters", Data: counters})
 	}
 }
 
@@ -153,7 +153,7 @@ type counterData struct {
 }
 
 func getCounter(store *store) http.HandlerFunc {
-	counterPage := compileTemplate("get_counter.html")
+	counterView := compileTemplate("get_counter.html")
 
 	return func(w http.ResponseWriter, r *http.Request) {
 		counter, err := store.GetCounter(r.Context(), r.PathValue("id"))
@@ -173,7 +173,7 @@ func getCounter(store *store) http.HandlerFunc {
 			title = "Unnamed"
 		}
 
-		render(w, counterPage, page{Title: title, Data: counterData{
+		render(w, counterView, view{Title: title, Data: counterData{
 			Counter:  counter,
 			Updates:  updates,
 			Year:     time.Now().In(store.location).Year(),

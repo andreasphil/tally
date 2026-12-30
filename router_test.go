@@ -132,13 +132,13 @@ func assertRedirect(t *testing.T, res *httptest.ResponseRecorder, want string) {
 	}
 }
 
-func assertPage(t *testing.T, res *httptest.ResponseRecorder, want ...string) {
+func assertView(t *testing.T, res *httptest.ResponseRecorder, want ...string) {
 	t.Helper()
 
 	assertStatus(t, res, http.StatusOK)
 	for _, s := range want {
 		if !strings.Contains(res.Body.String(), s) {
-			t.Errorf("page does not contain %q", s)
+			t.Errorf("view does not contain %q", s)
 		}
 	}
 }
@@ -146,7 +146,7 @@ func assertPage(t *testing.T, res *httptest.ResponseRecorder, want ...string) {
 func TestLanding(t *testing.T) {
 	app := newTestApp(t)
 	createTestCounter(t, app.store, "Coffee", 1)
-	assertPage(t, app.get("/"), "Get started")
+	assertView(t, app.get("/"), "Get started")
 
 	app.login()
 	assertRedirect(t, app.get("/"), "/counters/")
@@ -154,12 +154,12 @@ func TestLanding(t *testing.T) {
 
 func TestLandingWithoutCounters(t *testing.T) {
 	app := newLoggedInTestApp(t)
-	assertPage(t, app.get("/"), "Get started")
+	assertView(t, app.get("/"), "Get started")
 }
 
 func TestLogin(t *testing.T) {
 	app := newTestApp(t)
-	assertPage(t, app.get("/login"), `name="username"`, `name="password"`)
+	assertView(t, app.get("/login"), `name="username"`, `name="password"`)
 
 	app.login()
 
@@ -168,7 +168,7 @@ func TestLogin(t *testing.T) {
 		t.Errorf("session cookie has unsafe attributes: %v", c)
 	}
 
-	assertPage(t, app.get("/counters/"))
+	assertView(t, app.get("/counters/"))
 	assertRedirect(t, app.get("/login"), "/counters/")
 }
 
@@ -192,7 +192,7 @@ func TestLoginWithWrongCredentials(t *testing.T) {
 				t.Error("failed login set a session cookie")
 			}
 
-			assertPage(t, app.get("/login?failed=1"), "Wrong username or password.")
+			assertView(t, app.get("/login?failed=1"), "Wrong username or password.")
 		})
 	}
 }
@@ -231,7 +231,7 @@ func TestSessionLifetime(t *testing.T) {
 		}
 
 		time.Sleep(sessionLifetime - time.Hour)
-		assertPage(t, app.get("/counters/"))
+		assertView(t, app.get("/counters/"))
 
 		time.Sleep(sessionLifetime)
 		assertRedirect(t, app.get("/counters/"), "/login")
@@ -283,13 +283,13 @@ func TestCrossOriginRequestsAreRejected(t *testing.T) {
 	assertCounter(t, app.store, Counter{id, "Coffee", 3})
 }
 
-func TestGetCountersPage(t *testing.T) {
+func TestGetCountersView(t *testing.T) {
 	app := newLoggedInTestApp(t)
 	coffee := createTestCounter(t, app.store, "Coffee", 1234)
 	unnamed := createTestCounter(t, app.store, "", 0)
 
 	res := app.get("/counters/")
-	assertPage(t, res,
+	assertView(t, res,
 		"<title>Counters - Tally</title>",
 		`href="/counters/`+coffee+`/"`, "Coffee", "1234",
 		`href="/counters/`+unnamed+`/"`, "Unnamed",
@@ -300,12 +300,12 @@ func TestGetCountersPage(t *testing.T) {
 	}
 }
 
-func TestGetCounterPage(t *testing.T) {
+func TestGetCounterView(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		app := newLoggedInTestApp(t)
 		id := createTestCounter(t, app.store, "Coffee", 3)
 
-		assertPage(t, app.get("/counters/"+id+"/"),
+		assertView(t, app.get("/counters/"+id+"/"),
 			"<title>Coffee - Tally</title>",
 			`name="original_count" value="3"`,
 			"01.01.2000",
@@ -316,7 +316,7 @@ func TestGetCounterPage(t *testing.T) {
 	})
 }
 
-func TestGetCounterPageShowsYearOfOlderUpdates(t *testing.T) {
+func TestGetCounterViewShowsYearOfOlderUpdates(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		app := newTestApp(t)
 		id := createTestCounter(t, app.store, "Coffee", 3)
@@ -325,18 +325,18 @@ func TestGetCounterPageShowsYearOfOlderUpdates(t *testing.T) {
 		app.login()
 
 		res := app.get("/counters/" + id + "/")
-		assertPage(t, res, "1 Jan 2000", `value="-1" class="negative"`)
+		assertView(t, res, "1 Jan 2000", `value="-1" class="negative"`)
 		if strings.Contains(res.Body.String(), "1 Jan 2001") {
-			t.Error("page shows the current year in the history")
+			t.Error("view shows the current year in the history")
 		}
 	})
 }
 
-func TestGetCounterPageWithoutNameAndHistory(t *testing.T) {
+func TestGetCounterViewWithoutNameAndHistory(t *testing.T) {
 	app := newLoggedInTestApp(t)
 	id := createTestCounter(t, app.store, "", 0)
 
-	assertPage(t, app.get("/counters/"+id+"/"), "<title>Unnamed - Tally</title>", "No changes yet.")
+	assertView(t, app.get("/counters/"+id+"/"), "<title>Unnamed - Tally</title>", "No changes yet.")
 }
 
 func TestCounterNamesAreEscaped(t *testing.T) {
@@ -346,7 +346,7 @@ func TestCounterNamesAreEscaped(t *testing.T) {
 
 	for _, path := range []string{"/counters/", "/counters/" + id + "/"} {
 		res := app.get(path)
-		assertPage(t, res, "&lt;script&gt;")
+		assertView(t, res, "&lt;script&gt;")
 		if strings.Contains(res.Body.String(), name) {
 			t.Errorf("%s contains the unescaped name", path)
 		}
@@ -367,7 +367,7 @@ func TestPostCounters(t *testing.T) {
 
 	path := "/counters/" + counters[0].ID + "/"
 	assertRedirect(t, res, path)
-	assertPage(t, app.get(path))
+	assertView(t, app.get(path))
 }
 
 func TestPostCounter(t *testing.T) {
