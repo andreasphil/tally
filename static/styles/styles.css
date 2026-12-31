@@ -11,7 +11,7 @@
 
 @layer base {
   :root {
-    --tint: 26;
+    --tint: 23;
     --body-width: 40rem;
     --outer-spacing-y: 0rem;
   }

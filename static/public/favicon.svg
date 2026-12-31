@@ -3,7 +3,7 @@
     <clipPath id="ic"><path d="M16 0L16 0C21.601 0 24.401 0 26.54 1.09C28.421 2.049 29.951 3.579 30.91 5.46C32 7.599 32 10.399 32 16L32 16C32 21.601 32 24.401 30.91 26.54C29.951 28.421 28.421 29.951 26.54 30.91C24.401 32 21.601 32 16 32L16 32C10.399 32 7.599 32 5.46 30.91C3.579 29.951 2.049 28.421 1.09 26.54C0 24.401 0 21.601 0 16L0 16C0 10.399 0 7.599 1.09 5.46C2.049 3.579 3.579 2.049 5.46 1.09C7.599 0 10.399 0 16 0Z"/></clipPath>
     <filter id="if" x="0" y="0" width="32" height="32" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
-      <feFlood flood-color="#f77269" flood-opacity="0.5"/>
+      <feFlood flood-color="#f76565" flood-opacity="0.5"/>
       <feComposite in2="blur" operator="in"/>
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
@@ -16,7 +16,7 @@
   </defs>
   <g clip-path="url(#ic)">
     <path d="M16 0L16 0C21.601 0 24.401 0 26.54 1.09C28.421 2.049 29.951 3.579 30.91 5.46C32 7.599 32 10.399 32 16L32 16C32 21.601 32 24.401 30.91 26.54C29.951 28.421 28.421 29.951 26.54 30.91C24.401 32 21.601 32 16 32L16 32C10.399 32 7.599 32 5.46 30.91C3.579 29.951 2.049 28.421 1.09 26.54C0 24.401 0 21.601 0 16L0 16C0 10.399 0 7.599 1.09 5.46C2.049 3.579 3.579 2.049 5.46 1.09C7.599 0 10.399 0 16 0Z" fill="#fcfbfb"/>
-    <path d="M6 16A10 10 0 1 0 26 16A10 10 0 1 0 6 16Z" fill="#f77269" fill-rule="evenodd" filter="url(#if)"/>
+    <path d="M6 16A10 10 0 1 0 26 16A10 10 0 1 0 6 16Z" fill="#f76565" fill-rule="evenodd" filter="url(#if)"/>
     <path d="M6 16A10 10 0 1 0 26 16A10 10 0 1 0 6 16Z" fill="url(#il)" fill-rule="evenodd" opacity="1" style="mix-blend-mode:soft-light"/>
     <path d="M6 16A10 10 0 1 0 26 16A10 10 0 1 0 6 16Z" fill="url(#ir)" fill-rule="evenodd" opacity="0.3" style="mix-blend-mode:soft-light"/>
   </g>
