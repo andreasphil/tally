@@ -11,6 +11,12 @@ export class CounterView extends HTMLElement {
     return input;
   }
 
+  get #originalCount() {
+    const input = this.querySelector("input[name=original_count]");
+    if (!(input instanceof HTMLInputElement)) throw new Error("missing original count input");
+    return Number(input.value);
+  }
+
   #disconnect = new AbortController();
 
   get signal() {
@@ -19,6 +25,7 @@ export class CounterView extends HTMLElement {
 
   connectedCallback() {
     this.addEventListener("command", this, { signal: this.signal });
+    this.addEventListener("input", this, { signal: this.signal });
   }
 
   disconnectedCallback() {
@@ -27,19 +34,30 @@ export class CounterView extends HTMLElement {
 
   /** @param {Event} event */
   handleEvent(event) {
+    if (event.type === "input") this.#updateToday();
     if (!(event instanceof CommandEvent)) return;
 
     switch (event.command) {
       case "--increment":
         this.#input.stepUp();
+        this.#updateToday();
         break;
       case "--decrement":
         this.#input.stepDown();
+        this.#updateToday();
         break;
       case "--delete":
         this.#delete();
         break;
     }
+  }
+
+  #updateToday() {
+    const today = this.querySelector(".week li:last-child");
+    if (!(today instanceof HTMLElement)) return;
+
+    const delta = Number(today.dataset.delta) + Number(this.#input.value) - this.#originalCount;
+    today.classList.toggle("tracked", delta !== 0);
   }
 
   async #delete() {

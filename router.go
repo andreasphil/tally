@@ -147,6 +147,7 @@ func postCounters(store *store) http.HandlerFunc {
 type counterData struct {
 	Counter  Counter
 	Updates  []CounterUpdate
+	Week     []CounterUpdate
 	Year     int
 	MinCount int64
 	MaxCount int64
@@ -173,14 +174,34 @@ func getCounter(store *store) http.HandlerFunc {
 			title = "Unnamed"
 		}
 
+		now := time.Now().In(store.location)
+
 		render(w, counterView, view{Title: title, Data: counterData{
 			Counter:  counter,
 			Updates:  updates,
-			Year:     time.Now().In(store.location).Year(),
+			Week:     lastSevenDays(updates, now),
+			Year:     now.Year(),
 			MinCount: minCount,
 			MaxCount: maxCount,
 		}})
 	}
+}
+
+func lastSevenDays(updates []CounterUpdate, now time.Time) []CounterUpdate {
+	year, month, day := now.Date()
+	week := make([]CounterUpdate, 7)
+
+	for i := range week {
+		week[i].Day = time.Date(year, month, day-6+i, 0, 0, 0, 0, time.UTC)
+
+		for _, u := range updates {
+			if u.Day.Equal(week[i].Day) {
+				week[i].Delta = u.Delta
+			}
+		}
+	}
+
+	return week
 }
 
 func postCounter(store *store) http.HandlerFunc {

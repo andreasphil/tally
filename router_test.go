@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -312,6 +313,8 @@ func TestGetCounterView(t *testing.T) {
 			"1 Jan",
 			"<span>Sat</span>",
 			"&#43;3",
+			`<li data-delta="3" class="tracked">`,
+			`<li data-delta="0" >`,
 		)
 	})
 }
@@ -330,6 +333,35 @@ func TestGetCounterViewShowsYearOfOlderUpdates(t *testing.T) {
 			t.Error("view shows the current year in the history")
 		}
 	})
+}
+
+func TestLastSevenDays(t *testing.T) {
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	now := time.Date(2027, 1, 1, 23, 30, 0, 0, time.UTC).In(berlin)
+	updates := []CounterUpdate{
+		{day(2027, 1, 2), 1},
+		{day(2026, 12, 31), -2},
+		{day(2026, 12, 27), 3},
+		{day(2026, 12, 26), 4},
+	}
+
+	want := []CounterUpdate{
+		{day(2026, 12, 27), 3},
+		{day(2026, 12, 28), 0},
+		{day(2026, 12, 29), 0},
+		{day(2026, 12, 30), 0},
+		{day(2026, 12, 31), -2},
+		{day(2027, 1, 1), 0},
+		{day(2027, 1, 2), 1},
+	}
+
+	if got := lastSevenDays(updates, now); !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
 }
 
 func TestGetCounterViewWithoutNameAndHistory(t *testing.T) {
