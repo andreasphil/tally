@@ -42,6 +42,14 @@
             step="1"
             type="number"
           />
+
+          <ol class="week" aria-hidden="true">
+            {{ range .Data.Week }}
+              <li data-delta="{{ .Delta }}" {{ if .Delta }}class="tracked"{{ end }}>
+                {{ slice (.Day.Format "Mon") 0 1 }}
+              </li>
+            {{ end }}
+          </ol>
         </div>
 
         <div class="steps">
